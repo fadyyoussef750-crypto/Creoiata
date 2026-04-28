@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تتبع طلبك | Crepiata</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background: #070707; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+
+        .track-container {
+            background: var(--dark-grey);
+            width: 100%;
+            max-width: 580px;
+            padding: 40px;
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+        }
+        .track-logo {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        /* Manual search */
+        .track-search {
+            background: rgba(255,255,255,0.04);
+            border-radius: 20px;
+            padding: 25px;
+            margin: 25px 0;
+            border: 1px solid var(--glass-border);
+        }
+        .track-search h3 { color: var(--accent); margin-bottom: 15px; font-size: 1rem; }
+        .search-row {
+            display: flex;
+            gap: 10px;
+        }
+        .track-input {
+            flex: 1;
+            padding: 12px 18px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: white;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            direction: ltr;
+            letter-spacing: 2px;
+        }
+        .track-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        .search-btn {
+            padding: 12px 22px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .search-btn:hover { transform: scale(1.05); }
+
+        /* Progress Steps */
+        .progress-wrapper {
+            margin: 35px 0 25px;
+            position: relative;
+        }
+        .progress-track {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .progress-line {
+            position: absolute;
+            top: 24px;
+            right: 12%;
+            left: 12%;
+            height: 4px;
+            background: #222;
+            z-index: 1;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to left, var(--primary), var(--accent));
+            border-radius: 2px;
+            transition: width 0.8s ease;
+            width: 0%;
+        }
+
+        .status-step {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+        .step-icon {
+            width: 48px;
+            height: 48px;
+            background: #1a1a1a;
+            border: 3px solid #333;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: #444;
+            transition: all 0.5s ease;
+        }
+        .status-step.active .step-icon {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            box-shadow: 0 0 20px rgba(255,77,77,0.5);
+            transform: scale(1.1);
+        }
+        .status-step.active span { color: white; font-weight: 700; }
+        .status-step span { font-size: 0.75rem; color: #555; }
+
+        /* Status message */
+        .status-message {
+            background: rgba(255,77,77,0.08);
+            border: 1px solid rgba(255,77,77,0.2);
+            border-radius: 15px;
+            padding: 15px 20px;
+            margin: 20px 0;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+        .status-message.pending { border-color: rgba(230,126,34,0.3); background: rgba(230,126,34,0.08); }
+        .status-message.preparing { border-color: rgba(255,204,0,0.3); background: rgba(255,204,0,0.06); }
+        .status-message.delivering { border-color: rgba(52,152,219,0.3); background: rgba(52,152,219,0.08); }
+        .status-message.completed { border-color: rgba(46,204,113,0.3); background: rgba(46,204,113,0.08); }
+
+        /* Order info */
+        .order-info-box {
+            background: rgba(255,255,255,0.03);
+            padding: 20px;
+            border-radius: 18px;
+            margin-top: 20px;
+            text-align: right;
+        }
+        .order-info-box h3 { color: var(--accent); margin-bottom: 12px; font-size: 1rem; }
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 0.88rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            color: #bbb;
+        }
+        .info-item:last-child { border-bottom: none; }
+        .order-total-box {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #333;
+            font-weight: 900;
+            color: var(--accent);
+            font-size: 1.1rem;
+        }
+
+        .loading-spinner {
+            border: 4px solid rgba(255,255,255,0.08);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 0.8s linear infinite;
+            margin: 30px auto;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .auto-refresh-note {
+            font-size: 0.75rem;
+            color: #444;
+            margin-top: 15px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 25px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+        .back-link:hover { color: var(--primary); }
+    </style>
+</head>
+<body>
+    <div class="track-container">
+        <div class="track-logo">Crepiata 🍕</div>
+        <p style="color: var(--text-muted); margin-bottom: 5px; font-size: 0.9rem;">تتبع حالة طلبك لحظة بلحظة</p>
+        <p id="order-id-display" style="color: var(--accent); font-weight: 700; font-size: 1rem; margin-top: 8px;"></p>
+
+        <!-- Manual Search Box -->
+        <div class="track-search">
+            <h3><i class="fas fa-search"></i> ادخل رقم الطلب</h3>
+            <div class="search-row">
+                <input type="text" class="track-input" id="manual-id-input" placeholder="ادخل الـ 6 أرقام..." maxlength="20">
+                <button class="search-btn" onclick="manualSearch()"><i class="fas fa-search"></i> تتبع</button>
+            </div>
+        </div>
+
+        <!-- Loader -->
+        <div id="loader" style="display:none;"><div class="loading-spinner"></div></div>
+
+        <!-- Tracking Content -->
+        <div id="track-content" style="display: none;">
+            <div class="progress-wrapper">
+                <div class="progress-track">
+                    <div class="progress-line"><div class="progress-fill" id="progress-fill"></div></div>
+                    <div class="status-step" id="step-pending">
+                        <div class="step-icon"><i class="fas fa-clock"></i></div>
+                        <span>استلمنا الطلب</span>
+                    </div>
+                    <div class="status-step" id="step-preparing">
+                        <div class="step-icon"><i class="fas fa-utensils"></i></div>
+                        <span>جاري التحضير</span>
+                    </div>
+                    <div class="status-step" id="step-delivering">
+                        <div class="step-icon"><i class="fas fa-motorcycle"></i></div>
+                        <span>مع الدليفري</span>
+                    </div>
+                    <div class="status-step" id="step-completed">
+                        <div class="step-icon"><i class="fas fa-check-double"></i></div>
+                        <span>وصل ✓</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="status-message" id="status-message">جاري التحميل...</div>
+
+            <div class="order-info-box" id="order-info-box">
+                <h3><i class="fas fa-receipt"></i> تفاصيل الطلب</h3>
+                <div id="order-customer-name" class="info-item"></div>
+                <div id="items-list"></div>
+                <div class="order-total-box">
+                    <span>الإجمالي:</span>
+                    <span id="order-total">0 ج.م</span>
+                </div>
+            </div>
+
+            <p class="auto-refresh-note"><i class="fas fa-sync-alt"></i> يتحدث تلقائياً عند تغيير الحالة</p>
+        </div>
+
+        <!-- Error -->
+        <div id="error-msg" style="display: none; color: #e74c3c; margin-top: 20px; padding: 20px;">
+            <i class="fas fa-exclamation-circle" style="font-size: 2.5rem; margin-bottom: 10px; display:block;"></i>
+            <p>لم نتمكن من العثور على هذا الطلب. تأكد من رقم الطلب وحاول مرة أخرى.</p>
+        </div>
+
+        <script src="/socket.io/socket.io.js"></script>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        let currentOrderId = urlParams.get('id');
+        let refreshInterval = null;
+
+        const socket = io();
+
+        socket.on('orderUpdate', (order) => {
+            if (currentOrderId && order.id.toString() === currentOrderId.toString()) {
+                console.log('🔄 Order status updated via socket!', order.status);
+                showOrder(order);
+            }
+        });
+
+        function manualSearch() {
+            const input = document.getElementById('manual-id-input').value.trim();
+            if (!input) return;
+            currentOrderId = input;
+            document.getElementById('error-msg').style.display = 'none';
+            document.getElementById('track-content').style.display = 'none';
+            fetchOrderStatus();
+        }
+
+        document.getElementById('manual-id-input').addEventListener('keydown', e => {
+            if (e.key === 'Enter') manualSearch();
+        });
+
+        async function fetchOrderStatus() {
+            if (!currentOrderId) {
+                document.getElementById('loader').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('order-id-display').innerText = `رقم الطلب: #${String(currentOrderId).slice(-6)}`;
+            document.getElementById('loader').style.display = 'block';
+            document.getElementById('track-content').style.display = 'none';
+            document.getElementById('error-msg').style.display = 'none';
+
+            try {
+                const res = await fetch(`/api/orders/${currentOrderId}`);
+                if (!res.ok) throw new Error();
+                const order = await res.json();
+                document.getElementById('loader').style.display = 'none';
+                showOrder(order);
+
+                // Sockets are now primary for updates
+            } catch (e) {
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('error-msg').style.display = 'block';
+            }
+        }
+
+        async function silentRefresh() {
+            if (!currentOrderId) return;
+            try {
+                const res = await fetch(`/api/orders/${currentOrderId}`);
+                if (!res.ok) return;
+                const order = await res.json();
+                showOrder(order);
+            } catch (e) {}
+        }
+
+        function showOrder(order) {
+            document.getElementById('track-content').style.display = 'block';
+            document.querySelectorAll('.status-step').forEach(s => s.classList.remove('active'));
+
+            const statuses = ['pending', 'preparing', 'delivering', 'completed'];
+            const currentIndex = statuses.indexOf(order.status);
+            const progressPct = currentIndex === 0 ? 0 : (currentIndex / (statuses.length - 1)) * 100;
+
+            document.getElementById('progress-fill').style.width = `${progressPct}%`;
+
+            for (let i = 0; i <= currentIndex; i++) {
+                const el = document.getElementById(`step-${statuses[i]}`);
+                if (el) el.classList.add('active');
+            }
+
+            const msgEl = document.getElementById('status-message');
+            msgEl.className = 'status-message ' + order.status;
+
+            const messages = {
+                pending: '⏳ تم استلام طلبك بنجاح! المطعم سيوافق عليه ويبدأ التحضير خلال دقائق.',
+                preparing: '👨‍🍳 طلبك الآن تحت التحضير في المطبخ. جاهز قريباً!',
+                delivering: '🛵 طلبك خرج مع الدليفري وهو في الطريق إليك!',
+                completed: '✅ تم التوصيل بنجاح! نتمنى أن ينال إعجابك. شكراً لثقتك في كريبياطا! 🎉'
+            };
+            msgEl.innerText = messages[order.status] || '...';
+
+            // Customer name
+            document.getElementById('order-customer-name').innerHTML = `
+                <span><i class="fas fa-user" style="color:var(--primary);margin-left:5px;"></i> ${order.customer.name}</span>
+                <span style="color:var(--accent);">${order.customer.phone}</span>
+            `;
+
+            // Items
+            document.getElementById('items-list').innerHTML = order.items.map(item => `
+                <div class="info-item">
+                    <span>${item.name} <span style="color:#555;">(x${item.qty})</span></span>
+                    <span style="color:var(--accent);">${item.price * item.qty} ج.م</span>
+                </div>
+            `).join('');
+
+            document.getElementById('order-total').innerText = `${order.total} ج.م`;
+        }
+
+        // Auto-search if ID in URL
+        if (currentOrderId) {
+            document.getElementById('manual-id-input').value = currentOrderId;
+            document.getElementById('loader').style.display = 'block';
+            fetchOrderStatus();
+        }
+    </script>
+</body>
+</html>

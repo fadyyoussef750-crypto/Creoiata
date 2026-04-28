@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crepiata Admin | لوحة التحكم</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { padding-top: 20px; background: #050505; }
+        .admin-container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .admin-header h1 { color: var(--primary); font-size: 1.8rem; }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+        .stat-card {
+            background: var(--dark-grey);
+            padding: 22px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+            transition: var(--transition);
+        }
+        .stat-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+        .stat-card i { font-size: 1.8rem; margin-bottom: 8px; display: block; }
+        .stat-card h3 { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 5px; }
+        .stat-card p { font-size: 1.6rem; font-weight: 900; }
+        .stat-revenue i { color: #2ecc71; }
+        .stat-revenue p { color: #2ecc71; }
+        .stat-total i { color: var(--accent); }
+        .stat-total p { color: var(--accent); }
+        .stat-pending i { color: #e67e22; }
+        .stat-pending p { color: #e67e22; }
+        .stat-preparing i { color: var(--accent); }
+        .stat-preparing p { color: var(--accent); }
+        .stat-delivering i { color: #3498db; }
+        .stat-delivering p { color: #3498db; }
+        .stat-done i { color: #2ecc71; }
+        .stat-done p { color: #2ecc71; }
+
+        /* Tabs */
+        .admin-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+        .admin-tab {
+            padding: 10px 20px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: var(--transition);
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tab-count {
+            background: rgba(255,255,255,0.15);
+            padding: 2px 9px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+        }
+        .admin-tab.active { background: var(--primary); border-color: var(--primary); }
+        .admin-tab.tab-pending.active { background: #e67e22; border-color: #e67e22; }
+        .admin-tab.tab-preparing.active { background: var(--accent); color: var(--dark); border-color: var(--accent); }
+        .admin-tab.tab-delivering.active { background: #3498db; border-color: #3498db; }
+        .admin-tab.tab-completed.active { background: #2ecc71; border-color: #2ecc71; }
+
+        /* Order Card */
+        .order-card {
+            background: var(--dark-grey);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: var(--transition);
+            position: relative;
+        }
+        .order-card.status-pending { border-right: 4px solid #e67e22; }
+        .order-card.status-preparing { border-right: 4px solid var(--accent); }
+        .order-card.status-delivering { border-right: 4px solid #3498db; }
+        .order-card.status-completed { border-right: 4px solid #2ecc71; }
+        .order-card:hover { border-color: var(--accent); }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .order-id { font-size: 0.85rem; color: var(--text-muted); }
+        .order-date { font-size: 0.8rem; color: #555; }
+
+        .status-badge {
+            padding: 5px 14px;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .badge-pending { background: rgba(230,126,34,0.2); color: #e67e22; border: 1px solid #e67e22; }
+        .badge-preparing { background: rgba(255,204,0,0.2); color: var(--accent); border: 1px solid var(--accent); }
+        .badge-delivering { background: rgba(52,152,219,0.2); color: #3498db; border: 1px solid #3498db; }
+        .badge-completed { background: rgba(46,204,113,0.2); color: #2ecc71; border: 1px solid #2ecc71; }
+
+        .customer-info { margin-bottom: 15px; }
+        .customer-info h3 { color: var(--accent); margin-bottom: 8px; font-size: 1.1rem; }
+        .customer-info p { color: #bbb; font-size: 0.9rem; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+        .customer-info i { color: var(--primary); width: 16px; }
+
+        .order-items-box {
+            background: rgba(255,255,255,0.03);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+        .order-item-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            font-size: 0.9rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .order-item-row:last-child { border-bottom: none; }
+        .order-total-row {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 12px;
+            margin-top: 8px;
+            border-top: 1px solid #333;
+            font-weight: 900;
+            font-size: 1rem;
+            color: var(--accent);
+        }
+
+        .action-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+        .action-btn {
+            padding: 10px 18px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+            font-size: 0.85rem;
+        }
+        .action-btn:hover { transform: scale(1.05); }
+        .btn-approve { background: #e67e22; color: white; }
+        .btn-prepare { background: var(--accent); color: var(--dark); }
+        .btn-deliver { background: #3498db; color: white; }
+        .btn-complete { background: #2ecc71; color: white; }
+        .btn-delete { background: rgba(231,76,60,0.2); color: #e74c3c; border: 1px solid #e74c3c; }
+        .btn-delete:hover { background: #e74c3c; color: white; }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+        .empty-state i { font-size: 3rem; margin-bottom: 15px; display: block; opacity: 0.3; }
+
+        /* Notification Bell */
+        .notif-badge {
+            background: var(--primary);
+            color: white;
+            border-radius: 50px;
+            padding: 3px 10px;
+            font-size: 0.75rem;
+            font-weight: 900;
+            margin-right: 5px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .refresh-indicator {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .test-btn {
+            background: rgba(255,255,255,0.08);
+            color: white;
+            padding: 10px 18px;
+            border-radius: 50px;
+            border: 1px solid rgba(255,255,255,0.15);
+            cursor: pointer;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+        }
+        .test-btn:hover { background: rgba(255,255,255,0.15); }
+
+        @media (max-width: 600px) {
+            .admin-header { flex-direction: column; align-items: flex-start; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <div>
+                <h1><i class="fas fa-chart-line"></i> لوحة تحكم كريبياطا</h1>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 5px;">بيتحدّث كل 20 ثانية تلقائياً</p>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <a href="index.html" style="color: var(--text-muted); font-size: 0.85rem; text-decoration: none;"><i class="fas fa-home"></i> الرئيسية</a>
+                <button onclick="createTestOrder()" class="test-btn">
+                    <i class="fas fa-plus-circle"></i> طلب تجريبي
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card stat-revenue">
+                <i class="fas fa-money-bill-wave"></i>
+                <h3>إيرادات اليوم</h3>
+                <p id="stat-revenue">0 ج.م</p>
+            </div>
+            <div class="stat-card stat-total">
+                <i class="fas fa-shopping-bag"></i>
+                <h3>طلبات اليوم</h3>
+                <p id="stat-today">0</p>
+            </div>
+            <div class="stat-card stat-pending">
+                <i class="fas fa-hourglass-half"></i>
+                <h3>انتظار موافقة</h3>
+                <p id="stat-pending">0</p>
+            </div>
+            <div class="stat-card stat-preparing">
+                <i class="fas fa-utensils"></i>
+                <h3>قيد التحضير</h3>
+                <p id="stat-preparing">0</p>
+            </div>
+            <div class="stat-card stat-delivering">
+                <i class="fas fa-motorcycle"></i>
+                <h3>مع الدليفري</h3>
+                <p id="stat-delivering">0</p>
+            </div>
+            <div class="stat-card stat-done">
+                <i class="fas fa-check-circle"></i>
+                <h3>تم التوصيل</h3>
+                <p id="stat-completed">0</p>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="admin-tabs">
+            <button class="admin-tab active" onclick="filterOrders('all', this)">
+                <i class="fas fa-list"></i> الكل <span class="tab-count" id="count-all">0</span>
+            </button>
+            <button class="admin-tab tab-pending" onclick="filterOrders('pending', this)">
+                <i class="fas fa-clock"></i> طلبات جديدة <span class="tab-count" id="count-pending">0</span>
+            </button>
+            <button class="admin-tab tab-preparing" onclick="filterOrders('preparing', this)">
+                <i class="fas fa-utensils"></i> قيد التحضير <span class="tab-count" id="count-preparing">0</span>
+            </button>
+            <button class="admin-tab tab-delivering" onclick="filterOrders('delivering', this)">
+                <i class="fas fa-motorcycle"></i> خرج للتوصيل <span class="tab-count" id="count-delivering">0</span>
+            </button>
+            <button class="admin-tab tab-completed" onclick="filterOrders('completed', this)">
+                <i class="fas fa-check-double"></i> تم الانتهاء <span class="tab-count" id="count-completed">0</span>
+            </button>
+        </div>
+
+        <div class="refresh-indicator" id="refresh-time">آخر تحديث: الآن</div>
+
+        <div id="orders-list"></div>
+    </div>
+
+    <audio id="notif-sound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto" style="display:none;"></audio>
+
+    <script src="/socket.io/socket.io.js"></script>
+
+    <script>
+        let currentFilter = 'all';
+        let allOrders = [];
+        let prevPendingCount = 0;
+
+        // Initialize Socket.io
+        const socket = io();
+
+        socket.on('connect', () => {
+            console.log('✅ Connected to real-time server');
+        });
+
+        socket.on('newOrder', (order) => {
+            console.log('🆕 New order received!', order);
+            playNotif();
+            loadOrders();
+            fetchStats();
+        });
+
+        socket.on('orderUpdate', (order) => {
+            loadOrders();
+            fetchStats();
+        });
+
+        async function fetchStats() {
+            try {
+                const res = await fetch('/api/stats');
+                const s = await res.json();
+                document.getElementById('stat-revenue').innerText = `${s.todayRevenue} ج.م`;
+                document.getElementById('stat-today').innerText = s.todayOrders;
+                document.getElementById('stat-pending').innerText = s.pendingOrders;
+                document.getElementById('stat-preparing').innerText = s.preparingOrders;
+                document.getElementById('stat-delivering').innerText = s.deliveringOrders;
+                document.getElementById('stat-completed').innerText = s.completedOrders;
+
+                // Notify if new pending orders arrived
+                if (s.pendingOrders > prevPendingCount && prevPendingCount !== 0) {
+                    playNotif();
+                }
+                prevPendingCount = s.pendingOrders;
+            } catch (e) {}
+        }
+
+        function playNotif() {
+            // Visual flash on pending stat
+            const el = document.querySelector('.stat-pending');
+            if (el) {
+                el.style.background = 'rgba(230,126,34,0.3)';
+                setTimeout(() => el.style.background = '', 1000);
+            }
+        }
+
+        async function updateStatus(id, newStatus) {
+            try {
+                const res = await fetch(`/api/orders/${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                if (!res.ok) throw new Error();
+                await loadOrders();
+                await fetchStats();
+            } catch (e) {
+                alert('❌ فشل تحديث الحالة، تأكد أن السيرفر شغال.');
+            }
+        }
+
+        async function deleteOrder(id) {
+            if (!confirm('هل أنت متأكد من حذف هذا الطلب؟')) return;
+            try {
+                await fetch(`/api/orders/${id}`, { method: 'DELETE' });
+                await loadOrders();
+                await fetchStats();
+            } catch (e) {
+                alert('❌ فشل الحذف');
+            }
+        }
+
+        function filterOrders(filter, el) {
+            currentFilter = filter;
+            document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            renderOrders();
+        }
+
+        async function loadOrders() {
+            try {
+                const res = await fetch('/api/orders');
+                allOrders = await res.json();
+
+                // Update tab counts
+                document.getElementById('count-all').innerText = allOrders.length;
+                document.getElementById('count-pending').innerText = allOrders.filter(o => o.status === 'pending').length;
+                document.getElementById('count-preparing').innerText = allOrders.filter(o => o.status === 'preparing').length;
+                document.getElementById('count-delivering').innerText = allOrders.filter(o => o.status === 'delivering').length;
+                document.getElementById('count-completed').innerText = allOrders.filter(o => o.status === 'completed').length;
+
+                renderOrders();
+                document.getElementById('refresh-time').innerText = `آخر تحديث: ${new Date().toLocaleTimeString('ar-EG')}`;
+            } catch (e) {
+                document.getElementById('orders-list').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-wifi-slash"></i>
+                        <p style="color:#e74c3c;">تعذر الاتصال بالسيرفر. تأكد أن server.js شغال.</p>
+                    </div>`;
+            }
+        }
+
+        function renderOrders() {
+            const container = document.getElementById('orders-list');
+            let orders = allOrders;
+            if (currentFilter !== 'all') {
+                orders = orders.filter(o => o.status === currentFilter);
+            }
+
+            if (orders.length === 0) {
+                container.innerHTML = `<div class="empty-state"><i class="fas fa-inbox"></i><p>لا توجد طلبات في هذا القسم</p></div>`;
+                return;
+            }
+
+            container.innerHTML = orders.map(order => {
+                const status = order.status || 'pending';
+                const trackingNum = String(order.id).slice(-6);
+
+                let badgeHTML = '';
+                let actionBtns = '';
+
+                switch (status) {
+                    case 'pending':
+                        badgeHTML = `<span class="status-badge badge-pending"><i class="fas fa-clock"></i> طلب جديد</span>`;
+                        actionBtns = `<button class="action-btn btn-approve" onclick="updateStatus('${order.id}', 'preparing')"><i class="fas fa-check"></i> موافقة وبدء التحضير</button>`;
+                        break;
+                    case 'preparing':
+                        badgeHTML = `<span class="status-badge badge-preparing"><i class="fas fa-utensils"></i> قيد التحضير</span>`;
+                        actionBtns = `<button class="action-btn btn-deliver" onclick="updateStatus('${order.id}', 'delivering')"><i class="fas fa-motorcycle"></i> خرج للتوصيل</button>`;
+                        break;
+                    case 'delivering':
+                        badgeHTML = `<span class="status-badge badge-delivering"><i class="fas fa-motorcycle"></i> مع الدليفري</span>`;
+                        actionBtns = `<button class="action-btn btn-complete" onclick="updateStatus('${order.id}', 'completed')"><i class="fas fa-check-double"></i> تم التوصيل</button>`;
+                        break;
+                    case 'completed':
+                        badgeHTML = `<span class="status-badge badge-completed"><i class="fas fa-check-circle"></i> تم التوصيل</span>`;
+                        break;
+                }
+
+                const itemsHTML = order.items.map(item => `
+                    <div class="order-item-row">
+                        <span>${item.name} <span style="color:#666;">(x${item.qty})</span></span>
+                        <span style="color:var(--accent);">${item.price * item.qty} ج.م</span>
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="order-card status-${status}">
+                        <div class="order-header">
+                            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                                ${badgeHTML}
+                                <span class="order-id"># ${trackingNum}</span>
+                            </div>
+                            <span class="order-date"><i class="fas fa-calendar-alt"></i> ${order.date}</span>
+                        </div>
+                        <div class="customer-info">
+                            <h3><i class="fas fa-user"></i> ${order.customer.name}</h3>
+                            <p><i class="fas fa-phone"></i> ${order.customer.phone}</p>
+                            <p><i class="fas fa-map-marker-alt"></i> ${order.customer.address}</p>
+                        </div>
+                        <div class="order-items-box">
+                            ${itemsHTML}
+                            <div class="order-total-row">
+                                <span>الإجمالي</span>
+                                <span>${order.total} ج.م</span>
+                            </div>
+                        </div>
+                        <div class="action-btns">
+                            ${actionBtns}
+                            <button class="action-btn btn-delete" onclick="deleteOrder('${order.id}')"><i class="fas fa-trash"></i> حذف</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function createTestOrder() {
+            const testOrder = {
+                id: Date.now(),
+                customer: { name: "عميل تجريبي", phone: "0123456789", address: "القاهرة - شارع الاختبار" },
+                items: [{ name: "كريب سوسيس", price: 70, qty: 2 }, { name: "وافل نوتيلا", price: 35, qty: 1 }],
+                total: 175,
+                date: new Date().toLocaleString('ar-EG'),
+                status: 'pending'
+            };
+            try {
+                await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(testOrder)
+                });
+                await loadOrders();
+                await fetchStats();
+            } catch (e) {
+                alert('❌ فشل إنشاء طلب تجريبي');
+            }
+        }
+
+        // Auto refresh fallback every 60 seconds (sockets are primary)
+        setInterval(async () => {
+            await loadOrders();
+            await fetchStats();
+        }, 60000);
+
+        // Initial load
+        loadOrders();
+        fetchStats();
+    </script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crepiata | طعم ملوش مثيل</title>
+    <meta name="description" content="أفضل مطعم كريب وبيتزا في الخصوص وعين شمس. استمتع بأشهى المأكولات بجودة عالية.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Track Order Modal */
+        #track-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.88);
+            backdrop-filter: blur(8px);
+            z-index: 4000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #track-modal-overlay.active {
+            display: flex;
+        }
+
+        .track-modal-box {
+            background: #121212;
+            border-radius: 28px;
+            padding: 35px;
+            max-width: 400px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            text-align: center;
+        }
+
+        .track-modal-box h3 {
+            color: var(--accent);
+            margin-bottom: 8px;
+            font-size: 1.3rem;
+        }
+
+        .track-modal-box p {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .track-input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .track-input-field {
+            flex: 1;
+            padding: 13px 16px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            color: white;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            direction: ltr;
+            letter-spacing: 2px;
+        }
+
+        .track-input-field:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .track-go-btn {
+            padding: 13px 20px;
+            background: var(--accent);
+            color: var(--dark);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 900;
+            transition: var(--transition);
+        }
+
+        .track-go-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .track-close-btn {
+            margin-top: 15px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .track-close-btn:hover {
+            color: var(--primary);
+        }
+
+        .track-order-btn {
+            background: rgba(255, 204, 0, 0.15);
+            color: var(--accent) !important;
+            border: 1px solid rgba(255, 204, 0, 0.3);
+            padding: 8px 18px !important;
+            border-radius: 50px;
+            font-size: 0.85rem;
+        }
+
+        .track-order-btn:hover {
+            background: rgba(255, 204, 0, 0.25) !important;
+            color: var(--accent);
+        }
+
+        .track-float-btn {
+            background: #1a1a1a !important;
+            border: 2px solid rgba(255, 204, 0, 0.4) !important;
+            color: var(--accent) !important;
+            font-size: 1.3rem !important;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Track Order Modal -->
+    <div id="track-modal-overlay">
+        <div class="track-modal-box">
+            <div style="font-size:2.5rem; margin-bottom:10px;">🔍</div>
+            <h3>تتبع طلبك</h3>
+            <p>ادخل رقم الطلب المكون من 6 أرقام</p>
+            <div class="track-input-row">
+                <input type="text" class="track-input-field" id="track-input" placeholder="123456" maxlength="20">
+                <button class="track-go-btn" onclick="goTrack()"><i class="fas fa-arrow-left"></i> تتبع</button>
+            </div>
+            <button class="track-close-btn" onclick="toggleTrackModal()">✕ إغلاق</button>
+        </div>
+    </div>
+
+    <!-- Floating Contact Buttons -->
+    <div class="floating-contact">
+        <a href="javascript:void(0)" class="cart-btn" onclick="toggleCart()">
+            <i class="fas fa-shopping-cart"></i>
+            <span class="cart-badge" id="cart-count">0</span>
+        </a>
+        <a href="javascript:void(0)" onclick="toggleTrackModal()" class="track-float-btn" title="تتبع طلبك">
+            <i class="fas fa-location-arrow"></i>
+        </a>
+        <a href="https://wa.me/201023813775" class="whatsapp-btn" target="_blank">
+            <i class="fab fa-whatsapp"></i>
+        </a>
+        <a href="tel:01023813775" class="phone-btn">
+            <i class="fas fa-phone"></i>
+        </a>
+    </div>
+
+    <!-- Cart Modal -->
+    <div class="modal-overlay" id="cart-modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="toggleCart()">&times;</span>
+            <h2 class="modal-title">سلة المشتريات</h2>
+
+            <div id="cart-items-container"></div>
+
+            <div id="cart-footer" style="display: none;">
+                <div class="cart-total">
+                    <span>الإجمالي:</span>
+                    <span id="cart-total-price">0</span>
+                    <span>ج.م</span>
+                </div>
+
+                <form id="checkout-form" onsubmit="handleCheckout(event)">
+                    <h3 style="margin-bottom: 15px; color: var(--accent);">بيانات التوصيل</h3>
+                    <div class="form-group">
+                        <label>الاسم بالكامل</label>
+                        <input type="text" id="customer-name" required placeholder="أدخل اسمك">
+                    </div>
+                    <div class="form-group">
+                        <label>رقم الهاتف</label>
+                        <input type="tel" id="customer-phone" required placeholder="01xxxxxxxxx">
+                    </div>
+                    <div class="form-group">
+                        <label>العنوان بالتفصيل</label>
+                        <textarea id="customer-address" required
+                            placeholder="المنطقة، الشارع، رقم المنزل..."></textarea>
+                    </div>
+                    <button type="submit" class="confirm-btn">
+                        إرسال الطلب للمطعم <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <nav class="container">
+            <div class="logo">Crepiata <span></span></div>
+            <ul class="nav-links">
+                <li><a href="#hero">الرئيسية</a></li>
+                <li><a href="#menu">المنيو</a></li>
+                <li><a href="#location">موقعنا</a></li>
+                <li><a href="javascript:void(0)" onclick="toggleTrackModal()" class="track-order-btn"><i
+                            class="fas fa-location-arrow"></i> تتبع طلبك</a></li>
+                <li><a href="tel:01023813775" class="order-btn">اطلب الآن</a></li>
+            </ul>
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </nav>
+    </header>
+
+    <section id="hero" class="hero">
+        <div class="overlay"></div>
+        <div class="hero-content container">
+            <h1 class="fade-in">أطعم كريب وبيتزا <br><span>في مصر</span></h1>
+            <p class="fade-in">نستخدم أجود المكونات لنقدم لك تجربة طعم لا تُنسى. متاحين 24 ساعة لخدمتكم.</p>
+            <div class="hero-btns fade-in">
+                <a href="#menu" class="btn primary-btn">شاهد المنيو</a>
+                <a href="javascript:void(0)" onclick="toggleTrackModal()" class="btn secondary-btn"><i
+                        class="fas fa-location-arrow"></i> تتبع طلبك</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="features container">
+        <div class="feature-item">
+            <i class="fas fa-shipping-fast"></i>
+            <h3>توصيل سريع</h3>
+            <p>بنوصيلك الأكل سخن وفي أسرع وقت ممكن.</p>
+        </div>
+        <div class="feature-item">
+            <i class="fas fa-leaf"></i>
+            <h3>مكونات طازجة</h3>
+            <p>بنستخدم أجود أنواع الجبن والخضروات يومياً.</p>
+        </div>
+        <div class="feature-item">
+            <i class="fas fa-clock"></i>
+            <h3>خدمة 24 ساعة</h3>
+            <p>موجودين لخدمتك في أي وقت، ليل أو نهار.</p>
+        </div>
+    </section>
+
+    <section id="menu" class="menu container">
+        <h2 class="section-title">قائمة الطعام</h2>
+        <div class="menu-tabs">
+            <button class="tab-btn active" data-category="crepe">كريب</button>
+            <button class="tab-btn" data-category="pizza">بيتزا</button>
+            <button class="tab-btn" data-category="burgers">برجر ووجبات</button>
+            <button class="tab-btn" data-category="waffles">حلويات</button>
+        </div>
+        <div class="menu-grid" id="menu-grid"></div>
+    </section>
+
+    <section id="location" class="location container">
+        <div class="location-card">
+            <div class="info">
+                <h3>أين تجدنا؟</h3>
+                <p><i class="fas fa-map-marker-alt"></i> شارع الحجاز، الخصوص، قسم عين شمس، محافظة القاهرة</p>
+                <p><i class="fas fa-clock"></i> مفتوح على مدار 24 ساعة</p>
+                <p><i class="fas fa-phone-alt"></i> 01023813775</p>
+            </div>
+            <div class="map-placeholder">
+                <iframe
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3450.6!2d31.3!3d30.1!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzDCsDA2JzAwLjAiTiAzMcKwMTgnMDAuMCJF!5e0!3m2!1sen!2seg!4v1620000000000!5m2!1sen!2seg"
+                    width="100%" height="300" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="socials">
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="https://wa.me/201023813775"><i class="fab fa-whatsapp"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        function toggleTrackModal() {
+            const m = document.getElementById('track-modal-overlay');
+            m.classList.toggle('active');
+            if (m.classList.contains('active')) {
+                setTimeout(() => document.getElementById('track-input').focus(), 100);
+            }
+        }
+
+        function goTrack() {
+            const val = document.getElementById('track-input').value.trim();
+            if (!val) { document.getElementById('track-input').focus(); return; }
+            window.location.href = `track.html?id=${val}`;
+        }
+
+        document.addEventListener('keydown', e => {
+            const overlay = document.getElementById('track-modal-overlay');
+            if (e.key === 'Escape' && overlay.classList.contains('active')) toggleTrackModal();
+        });
+
+        document.getElementById('track-input').addEventListener('keydown', e => {
+            if (e.key === 'Enter') goTrack();
+        });
+
+        document.getElementById('track-modal-overlay').addEventListener('click', function (e) {
+            if (e.target === this) toggleTrackModal();
+        });
+    </script>
+</body>
+
+</html>
